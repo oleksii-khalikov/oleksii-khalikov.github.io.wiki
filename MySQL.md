@@ -1,5 +1,5 @@
-#MySQL 5.7.22
-##Установка
+# MySQL 5.7.22
+## Установка
 
 `$ sudo apt install mysql-server mysql-client mysql-common`
 
@@ -27,7 +27,7 @@
 
 `$ sudo service mysql start`
 
-##Задаем установки по умолчанию
+## Задаем установки по умолчанию
 
 В файле `/etc/mysql/my.cnf` добавляем строки:
 
@@ -43,14 +43,14 @@
 `default-character-set=utf8`<br/>
 
 
-##Dump
+## Dump
 
 `$ mysqldump -u [username] –p[password] [database_name] > [dump_file.sql]`
 
-##Восстановление базы данных
+## Восстановление базы данных
 
 `$ mysql -u [username] –p[password] [database_name] < [dump_file.sql]`
 
-##Импорт
+## Импорт
 
 `$ mysqlimport -u root -ptecmint rsyslog < rsyslog.sql`

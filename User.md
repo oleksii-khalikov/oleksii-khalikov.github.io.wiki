@@ -16,7 +16,8 @@
 
 Выставьте нужные права на домашнюю папку нового пользователя:
 
-`sudo chown username /home/username `
+`sudo chown username /home/username`
+
 `sudo chgrp username /home/username`
 
 Всё, теперь вы можете пользоваться системой из под нового пользователя.

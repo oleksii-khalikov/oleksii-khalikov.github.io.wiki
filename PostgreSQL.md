@@ -1,8 +1,8 @@
 `sudo apt-get install postgresql`
 
-Файлы настроек PostgreSQL хранятся в каталоге **/etc/postgresql/<version>/main**. Для настройки аутентификации **ident** добавьте записи в файл /etc/postgresql/<version>/main/pg_ident.conf. В файле содержатся подробные комментарии чтобы направлять вас.
+Файлы настроек PostgreSQL хранятся в каталоге **/etc/postgresql/(version)/main**. Для настройки аутентификации **ident** добавьте записи в файл /etc/postgresql/(version)/main/pg_ident.conf. В файле содержатся подробные комментарии чтобы направлять вас.
 
-Чтобы разрешить соединения по TCP/IP, отредактируйте файл /etc/postgresql/<version>/main/postgresql.conf. Найдите строку
+Чтобы разрешить соединения по TCP/IP, отредактируйте файл /etc/postgresql/(version)/main/postgresql.conf. Найдите строку
 
 `#listen_addresses = 'localhost'`
 
@@ -20,7 +20,7 @@
 
 `ALTER USER postgres with encrypted password 'your_password';`
 
-После настройки пароля, измените файл /etc/postgresql/<version>/main/pg_hba.conf на использование MD5 аутентификации для пользователя postgres:
+После настройки пароля, измените файл /etc/postgresql/(version)/main/pg_hba.conf на использование MD5 аутентификации для пользователя postgres:
 
 `local   all         postgres                          md5`
 
@@ -30,8 +30,11 @@
 
 Руководство также доступно из пакета postgresql-doc. Выполните следующую команду в терминале для установки пакета:
 
-sudo apt-get install postgresql-doc-<version>
+`sudo apt-get install postgresql-doc-(version)`
 
-Чтобы увидеть руководство, введите **file:///usr/share/doc/postgresql-doc-<version>/html/index.html** в адресную строку вашего браузера.
+Чтобы увидеть руководство, введите **file:///usr/share/doc/postgresql-doc-(version)/html/index.html** в адресную строку вашего браузера.
 
+Доп.материал [ubuntu.com](https://help.ubuntu.com/community/PostgreSQL)
+
+Материал взят с
 [© 2012 Ubuntu-ru](https://help.ubuntu.ru/wiki/%D1%80%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE_%D0%BF%D0%BE_ubuntu_server/%D0%B1%D0%B0%D0%B7%D1%8B_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/postgresql?do=backlink)

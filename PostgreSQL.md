@@ -24,6 +24,10 @@
 
 `local   all         postgres                          md5`
 
+`host   all   all   0.0.0.0/0   md5`
+
+`hostssl     all     all     0.0.0.0/0     md5`
+
 Под конец вам потребуется перезапустить сервис PostgreSQL для применения новых настроек. Из терминала выполните следующее для перезапуска PostgreSQL:
 
 `sudo /etc/init.d/postgresql restart`

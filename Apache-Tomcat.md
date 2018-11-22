@@ -112,15 +112,30 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 
 Сохраните файл, перезагрузите Systemd демон, запустите сервер Tomcat и включить его запуск при загрузке:
 
-`systemctl daemon-reload`
+`sudo systemctl daemon-reload`
 
-`systemctl start tomcat`
+`sudo systemctl start tomcat`
 
-`systemctl enable tomcat`
+`sudo systemctl enable tomcat`
 
+# Настройка брандмауэра и тестирование сервера Tomcat
 
+После запуска сервиса Tomcat нужно убедиться, что стандартная страница доступна.
 
+Но сначала нужно откорректировать настройки брандмауэра и разблокировать порт Tomcat.
 
+Для обработки запросов Tomcat использует порт 8080. Чтобы разблокировать трафик этого порта, введите:
 
+`sudo ufw allow 8080`
 
+Теперь брандмауэр пропускает трафик Tomcat. Чтобы получить доступ к стандартной странице сервиса, откройте ссылку:
 
+# Команды управления сервисом
+
+`service tomcat start`
+
+`service tomcat status`
+
+`service tomcat restart`
+
+`service tomcat stop`

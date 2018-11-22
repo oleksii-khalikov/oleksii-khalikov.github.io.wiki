@@ -84,23 +84,23 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 
 Внесите в файл следующий скрипт, при необходимости изменив JAVA_HOME; также можно изменить настройки распределения памяти, которые указаны в CATALINA_OPTS:
 
-> [Unit]
-> Description=Apache Tomcat Web Application Container
-> After=network.target
-> [Service]
-> Type=forking
-> Environment=JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/jre
-> Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
-> Environment=CATALINA_HOME=/opt/tomcat
-> Environment=CATALINA_BASE=/opt/tomcat
-> Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'
-> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom'
-> ExecStart=/opt/tomcat/bin/startup.sh
-> ExecStop=/opt/tomcat/bin/shutdown.sh
-> User=tomcat
-> Group=tomcat
-> [Install]
-> WantedBy=multi-user.target
+> [Unit]<br>
+> Description=Apache Tomcat Web Application Container<br>
+> After=network.target<br>
+> [Service]<br>
+> Type=forking<br>
+> Environment=JAVA_HOME=/usr/lib/jvm/java-8-oracle/jre<br>
+> Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid<br>
+> Environment=CATALINA_HOME=/opt/tomcat<br>
+> Environment=CATALINA_BASE=/opt/tomcat<br>
+> Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'<br>
+> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom'<br>
+> ExecStart=/opt/tomcat/bin/startup.sh<br>
+> ExecStop=/opt/tomcat/bin/shutdown.sh<br>
+> User=tomcat<br>
+> Group=tomcat<br>
+> [Install]<br>
+> WantedBy=multi-user.target<br>
 
 
 Сохраните и закройте файл.

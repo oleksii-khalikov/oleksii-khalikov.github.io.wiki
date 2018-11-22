@@ -60,5 +60,21 @@
 
 `sudo chmod g+r conf/*`
 
+Затем сделайте пользователя tomcat владельцем каталогов work, temp и logs.
+
+`sudo chown -R tomcat webapps/ work/ temp/ logs/`
+
+# Создание файла systemd
+
+Чтобы запустить Tomcat как сервис, нужно создать service-файл systemd.
+
+Серверу Tomcat нужно знать, где находится установка Java. Этот путь называется JAVA_HOME. Чтобы узнать местонахождение установки, используйте команду:
+
+`sudo update-java-alternatives -l`
+
+В нашем случае отобразится строка:
+
+`java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**`
+
 
 

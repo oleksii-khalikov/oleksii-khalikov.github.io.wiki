@@ -74,7 +74,39 @@
 
 В нашем случае отобразится строка:
 
-`java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**`
+java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
+
+Теперь добавьте к полученному значению секцию /jre и установите в качестве значения JAVA_HOME:
+
+Теперь можно создать service-файл. Откройте tomcat.service в каталоге /etc/systemd/system:
+
+`sudo nano /etc/systemd/system/tomcat.service`
+
+Внесите в файл следующий скрипт, при необходимости изменив JAVA_HOME; также можно изменить настройки распределения памяти, которые указаны в CATALINA_OPTS:
+
+> [Unit]
+> Description=Apache Tomcat Web Application Container
+> After=network.target
+> [Service]
+> Type=forking
+> Environment=JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/jre
+> Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
+> Environment=CATALINA_HOME=/opt/tomcat
+> Environment=CATALINA_BASE=/opt/tomcat
+> Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'
+> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom'
+> ExecStart=/opt/tomcat/bin/startup.sh
+> ExecStop=/opt/tomcat/bin/shutdown.sh
+> User=tomcat
+> Group=tomcat
+> [Install]
+> WantedBy=multi-user.target
+
+
+Сохраните и закройте файл.
+
+После этого нужно перезапустить демон systemd:
+
 
 
 

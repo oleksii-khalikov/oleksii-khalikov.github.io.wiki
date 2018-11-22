@@ -85,27 +85,41 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 Внесите в файл следующий скрипт, при необходимости изменив JAVA_HOME; также можно изменить настройки распределения памяти, которые указаны в CATALINA_OPTS:
 
 > [Unit]<br>
-> Description=Apache Tomcat Web Application Container<br>
+> Description=Apache Tomcat 9 Web Application Container<br>
 > After=network.target<br>
+><br>
 > [Service]<br>
 > Type=forking<br>
+><br>
 > Environment=JAVA_HOME=/usr/lib/jvm/java-8-oracle/jre<br>
 > Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid<br>
 > Environment=CATALINA_HOME=/opt/tomcat<br>
 > Environment=CATALINA_BASE=/opt/tomcat<br>
 > Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'<br>
-> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom'<br>
+> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom -Dfile.encoding=UTF-8 -Dnet.sf.ehcache.skipUpdateCheck=true -XX:+UseConcMarkSweepGC -XX:+CMSClassUnloadingEnabled -XX:+UseParNewGC'<br>
+><br>
 > ExecStart=/opt/tomcat/bin/startup.sh<br>
 > ExecStop=/opt/tomcat/bin/shutdown.sh<br>
+><br>
 > User=tomcat<br>
 > Group=tomcat<br>
+><br>
 > [Install]<br>
 > WantedBy=multi-user.target<br>
 
 
 Сохраните и закройте файл.
 
-После этого нужно перезапустить демон systemd:
+Сохраните файл, перезагрузите Systemd демон, запустите сервер Tomcat и включить его запуск при загрузке:
+
+`systemctl daemon-reload`
+
+`systemctl start tomcat`
+
+`systemctl enable tomcat`
+
+
+
 
 
 

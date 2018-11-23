@@ -95,8 +95,8 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 > Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid<br>
 > Environment=CATALINA_HOME=/opt/tomcat<br>
 > Environment=CATALINA_BASE=/opt/tomcat<br>
-> Environment='CATALINA_OPTS=-Xms512M -Xmx1024M -server -XX:+UseParallelGC'<br>
-> Environment='JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom -Dfile.encoding=UTF-8 -Dnet.sf.ehcache.skipUpdateCheck=true -XX:+UseConcMarkSweepGC -XX:+CMSClassUnloadingEnabled -XX:+UseParNewGC'<br>
+> Environment="CATALINA_OPTS=-Xms512M -Xmx512M -server -XX:+UseParallelGC"<br>
+> Environment="JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom -Dfile.encoding=UTF-8 -Dnet.sf.ehcache.skipUpdateCheck=true -XX:+UseConcMarkSweepGC -XX:+CMSClassUnloadingEnabled -XX:+UseParNewGC"<br>
 ><br>
 > ExecStart=/opt/tomcat/bin/startup.sh<br>
 > ExecStop=/opt/tomcat/bin/shutdown.sh<br>

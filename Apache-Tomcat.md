@@ -58,13 +58,19 @@
 
 `sudo chmod g+rwx conf`
 
-`sudo chmod g+r conf/*`
+`sudo chmod g+r -R conf/`
 
 `sudo chgrp -R tomcat bin`
 
 `sudo chmod g+rwx bin`
 
-`sudo chmod g+r bin/*`
+`sudo chmod g+r -R bin/`
+
+`sudo chgrp -R tomcat lib`
+
+`sudo chmod g+rwx lib`
+
+`sudo chmod g+r -R lib/`
 
 Затем сделайте пользователя tomcat владельцем каталогов work, temp и logs.
 
@@ -101,7 +107,7 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 > Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid<br>
 > Environment=CATALINA_HOME=/opt/tomcat<br>
 > Environment=CATALINA_BASE=/opt/tomcat<br>
-> Environment="CATALINA_OPTS=-Xms512M -Xmx512M -server -XX:+UseParallelGC"<br>
+> Environment="CATALINA_OPTS=-Xms512M -Xmx512M -server"<br>
 > Environment="JAVA_OPTS=-Djava.awt.headless=true -Djava.security.egd=file:/dev/./urandom -Dfile.encoding=UTF-8 -Dnet.sf.ehcache.skipUpdateCheck=true -XX:+UseConcMarkSweepGC -XX:+CMSClassUnloadingEnabled -XX:+UseParNewGC"<br>
 ><br>
 > ExecStart=/opt/tomcat/bin/startup.sh<br>
@@ -138,13 +144,13 @@ java-8-oracle                  1081       **/usr/lib/jvm/java-8-oracle**
 
 # Команды управления сервисом
 
-`service tomcat start`
+`sudo service tomcat start`
 
-`service tomcat status`
+`sudo service tomcat status`
 
-`service tomcat restart`
+`sudo service tomcat restart`
 
-`service tomcat stop`
+`sudo service tomcat stop`
 
 # Links
 

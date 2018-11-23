@@ -60,6 +60,12 @@
 
 `sudo chmod g+r conf/*`
 
+`sudo chgrp -R tomcat bin`
+
+`sudo chmod g+rwx bin`
+
+`sudo chmod g+r bin/*`
+
 Затем сделайте пользователя tomcat владельцем каталогов work, temp и logs.
 
 `sudo chown -R tomcat webapps/ work/ temp/ logs/`

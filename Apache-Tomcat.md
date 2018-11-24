@@ -1,23 +1,23 @@
 # Установка Java
 
-`sudo add-apt-repository ppa:webupd8team/java`
-
-`sudo apt-get update`
-
-`sudo apt-get install oracle-java8-installer`
+```sh
+sudo add-apt-repository ppa:webupd8team/java
+sudo apt-get update
+sudo apt-get install oracle-java8-installer
+```
 
 # Создание пользователя Tomcat
 
 В целях безопасности сервер Tomcat следует запускать с правами обычного пользователя (т.е. не-рутового). Для этого создайте нового пользователя и группу.
 
 Чтобы создать группу tomcat, введите:
-
-`sudo groupadd tomcat`
-
+```sh
+sudo groupadd tomcat
+```
 После этого нужно создать пользователя tomcat, который должен состоять в одноименной группе. Домашний каталог пользователя – /opt/tomcat (в него будет установлен Tomcat); оболочка – /bin/false (чтобы никто не мог открыть учётную запись):
-
-`sudo useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat`
-
+```sh
+sudo useradd -s /bin/false -g tomcat -d /opt/tomcat tomcat
+```
 После этого приступайте к установке Tomcat.
 
 # Установка Tomcat
@@ -53,24 +53,6 @@
 `cd /opt/tomcat`
 
 Дайте пользователю tomcat право на изменение каталога conf и право на чтение файлов в нём:
-
-`sudo chgrp -R tomcat conf`
-
-`sudo chmod g+rwx conf`
-
-`sudo chmod g+r -R conf/`
-
-`sudo chgrp -R tomcat bin`
-
-`sudo chmod g+rwx bin`
-
-`sudo chmod g+r -R bin/`
-
-`sudo chgrp -R tomcat lib`
-
-`sudo chmod g+rwx lib`
-
-`sudo chmod g+r -R lib/`
 
 ```sh
 sudo chgrp -R tomcat conf

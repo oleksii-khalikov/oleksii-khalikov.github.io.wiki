@@ -149,6 +149,30 @@ public class CommandExecutor {
     }
 }
 ```
+***
+💣 The application shouldn`t use OS commands without any users` input and access control. It`s a severe security gap, so an attacker can use this vulnerability and compromise system files.
+```
+Process process = Runtime.getRuntime().exec("del " + filename);
+```
+👍🏻 The application should avoid direct using OS commands to change the filesystem. Using such trusted mechanisms as Java NIO and users` permission validation is a secure solution. This approach protects the application from OS Command Injection vulnerability.
+```
+    public void removeFileByName(Authentication auth,
+                                 String filename) throws IOException {
+        Optional<TrackFile> trackFileCandidate = fileRepository
+                .findByName(filename);
+
+        if (!trackFileCandidate.isPresent()) {
+            throw new FileNotFoundException();
+        }
+
+        TrackFile file = trackFileCandidate.get();
+
+        checkFileOwner(file.getOwner(), auth);
+
+        String fileName = file.getPath().concat(file.getName());
+        removeFile(fileName, file);
+    }
+```
 
 
 
@@ -212,9 +236,39 @@ String filePath = descPath.get() + File.separator + modelName;
 ```
     @Value("${filestor.path.awards}")
     private String awardsBasePath;
-...
+         ...
     String basePath = fileStorageConstants.getAwardsBasePath();
 ```
+***
+📓 Identify and review file system interactions within the application and work out how the directory or file paths are being constructed. If any external inputs are used to build paths, inspect their data flows to see if any of them will allow path characters that may affect the final path accessed. These special path characters typically include dot (.), forward slash(/) and backslash (\).
+
+💣 The lack of validation of unreliable user input and generate a unique file name creates a Path Traversal vulnerability.
+```
+    public String getUserActivityHistory(String email)
+            throws IOException, InterruptedException {
+           ....
+ -      String fileName = fileService.
+ -             generatePathToFile(email, EXTENSION_FILE);
+```
+👍🏻 User input should be verified before being processed. Also, it is recommended to create unique file names using secure random algorithms such as java.util.UUID to prevent an attacker from reading arbitrary files on the server on which the application is running. All this prevents the Path Traversal vulnerability.
+```
+    String fileName = fileService.generatePathToFile(fileSavePathPrefix,
+                EXTENSION_FILE);
+..
+    public String generatePathToFile(String fileSavePathPrefix,
+                                      String extension) {
+        return fileSavePathPrefix
+                + File.separator
+                + generateFileName(extension);
+    }
+
+    private String generateFileName(String extension) {
+        String newName = UUID.randomUUID().toString();
+        return newName + '.' + extension;
+    }
+```
+
+
 
 
 
@@ -280,6 +334,63 @@ class MainController {
     }
 }
 ```
+***
+💣 In this case, the path for uploading the file is retrieved from the request. This approach is insecure because an attacker can easily manipulate the data being sent to gain access to the application source code and other configuration files, which would help them to perpetrate additional attacks.
+```
+    private void save(MultipartFile file, String path) {
+        String realPathToUploads = request.getServletContext().getRealPath(path);
+```
+👎🏻 The application uses the constant file uploading path, which is defined in the internal source code. However, saving a file without file validation makes the solution vulnerable.
+```
+    private static final String PATH = "/uploads/ems/";
+    @Override
+    public List<EmployeeRequestVO> uploadEmployeeUsingXml(MultipartFile file) {
+        save(file); //save file to system
+        ...
+    }
+        ...
+    private void save(MultipartFile file) {
+        String realPathToUploads = request.getServletContext().getRealPath(PATH);
+        ...
+    }
+```
+👍🏻 The application uses the constant file uploading path, which is defined in the internal source code and validates the uploaded file. The best practice is never to share the file path to the client-side.
+```
+    private static final String XML_MIME_TYPE = "text/xml";
+    private static final long HUNDRED_KB_IN_BYTES = 102400;
+    private static final String PATH = "/uploads/ems/";
+
+    public List<EmployeeRequestVO> uploadEmployeeUsingXml(MultipartFile file) {
+        save(file); //save file to system
+           ...
+    }
+    @Override
+    public boolean isValidFile(MultipartFile file, Model model) {
+        if (file.isEmpty()) {
+            model.addAttribute("error",
+                    "File can not be empty");
+            return false;
+        }
+        if (file.getSize() > HUNDRED_KB_IN_BYTES) {
+            model.addAttribute("error",
+                    "Please upload a file with size less than 100 KB");
+            return false;
+        }
+        if (!XML_MIME_TYPE.equalsIgnoreCase(file.getContentType())) {
+            model.addAttribute("error",
+                    "Please upload valid .xml file only");
+            return false;
+        }
+        return true;
+    }
+
+    private void save(MultipartFile file) {
+        String realPathToUploads = request.getServletContext().getRealPath(PATH);
+           ...
+```
+
+
+
 
 
 

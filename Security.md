@@ -1,6 +1,6 @@
 # [OWASP TOP-10](https://portal.securecodewarrior.com/#/learning-resources/~2Fapplication_security_weaknesses~2Fweb)
 ## Injection Flaws
-### Injection Flaws - Code Injection
+### Code Injection
 💣 Passing JAVA code through a GET request and its subsequent processing using SpEl expressions is a gross violation of security. An attacker can transfer any malicious JAVA code that is executed in a SpEL expression. Thus there is a "window" for fatal server corruption, DOS attacks, and getting access to private data.
 ```
         ExpressionParser parser = new SpelExpressionParser();
@@ -70,18 +70,91 @@
 
 
 ### NoSQL Injection
+💣 User data is used in the query without any checks, which gives an attacker the ability to use NoSQL injection to obtain or modify the data.
+```
+Document document = mongoTemplate.executeCommand("db.Post.find(" + authorId + ")");
+```
+👍🏻 The data received from users must be checked for NoSQL injection before being used in the query since an attacker can perform such injections to modify or obtain information from the database. Spring Data has a built-in mechanism for checking and sanitizing query parameters from NoSQL injection.	
+```
+@Repository
+public interface PostRepository extends MongoRepository<Post, UUID> {
+    Page<Post> findAll(Pageable pageable);
+    List<Post> findByAuthorId(String authorId);
+}
+```
+***
+💣 The application shouldn`t use any NoSQL queries without users` input sanitizing. It`s a lack of security, and an adversary can exploit this vulnerability to perform dangerous injections.
+```
+        Document document = template.executeCommand(
+                "{find: \"games\", " +
+                "filter:{name:{$regex: \"^.*" + name + ".*$\", $options: 'i'}," +
+                        "state: '" + EntityState.ACTIVE.getName() + "'}," +
+                "projection: {name: 1, price: 1, user_score: 1}," +
+                "sort: {publishing_date: -1}," +
+                "skip: " + skipCount + "," +
+                "limit: " + currentPage.getPageSize() + "," +
+                "batchSize: " + currentPage.getPageSize() +
+                "}"
+        );
+```
+👍🏻 The application should use only trusted mechanisms to work with the database. So, Spring Data provides robust functional to sanitize users` input and perform secure queries, preventing NoSQL injection vulnerability.
+```
+    @Override
+    public List<Game> findAllByNameLike(String name,
+                                        Pageable currentPage) {
+        Query query = new Query();
+        query.addCriteria(Criteria.where("name").regex(name));
+        query.addCriteria(Criteria.where("state").is(EntityState.ACTIVE));
+        query.with(Sort.by(Sort.Direction.DESC, "publishingDate"));
+        query.with(currentPage);
+        return template.find(query, Game.class);
+    }
+```
+
 
 
 
 
 
 ### OS Command Injection
+💣 If users can write commands, it might lead to a vulnerability. An attacker can deviate from the script provided by the application and execute his own, for example, to shut down the server.
+```
+process = Runtime.getRuntime().exec(String.format(command));
+```
+👍🏻 Inability of users to write commands provides good protection against OS command injection. Hard-coded scripts do not allow an attacker to introduce their own ones.
+```
+public class CommandExecutor {
+    final String COMMAND_PING_TEST =
+            "cmd.exe /c ping 127.0.0.1";
+
+    public String executeWithPing() {
+        try {
+            String result = pingTest(COMMAND_PING_TEST);
+            return result;
+        } catch (IOException | InterruptedException e) {
+            log.error("Ping test failed");
+        }
+        return "Ping test failed";
+    }
+
+    private String pingTest(String command)
+            throws IOException, InterruptedException {
+        Process process;
+        process = Runtime.getRuntime()
+                .exec(String.format(command));
+        String result = CharStreams.toString(new InputStreamReader(
+                process.getInputStream(), "cp866"));
+        process.waitFor();
+        return result;
+    }
+}
+```
 
 
 
 
 
-### Injection Flaws - Path Traversal
+### Path Traversal
 💣 The application does not validate the input file name. An attacker can access arbitrary files stored in the file system, including configuration and critical system files.
 ```
 String filePath = descPath.get() + File.separator + modelName;
@@ -147,12 +220,72 @@ String filePath = descPath.get() + File.separator + modelName;
 
 
 ### Local File Inclusion
+💣 Using the dynamic request parameter in the `th:insert` tag can lead to Local File Inclusion. An attacker can manipulate the path to the local resources through the HTTP request parameter and reveal sensitive data.
+```
+    <div th:with="Menu=${T(com.shop.guitars.util.Utils)
+            .getRequestParameter(#httpServletRequest,'menuUrl')}">
+    <div th:insert="${Menu}"></div>
+```
+💣 Thymeleaf including parts of another page as fragment using `th:include`. But the path to this HTML fragment can still be manipulated by an attacker through the dynamic request parameter. Thus sensitive data can be compromised.
+```
+<div th:include="${Menu}"></div>
+```
+💣 Thymeleaf including parts of another page as fragment using `th:replace`. But the path to this HTML fragment still can be manipulated by an attacker through the dynamic request parameter.
+```
+<div th:replace="${Menu}"></div>
+```
+💣 Using the denylist filter for the path value of the local resource may be insufficient as an attacker may bypass it. Thus, an attacker can still reveal sensitive data.
+```
+public class Utils {
+
+    private final static String XF_HEADER = "X-Forwarded-For";
+    private final static String COMMA = ",";
+
+    private static final String[] denyListScheme = {
+            "personalInfo.html",
+            "traders.html"
+    };
+
+    public static String getClientIP(HttpServletRequest request) {
+        final String xfHeader = request.getHeader(XF_HEADER);
+        if (xfHeader == null) {
+            return request.getRemoteAddr();
+        }
+        return xfHeader.split(COMMA)[0];
+    }
+
+    public static String getRequestParameter(
+            HttpServletRequest request, String requestAttribute) {
+        String parameter = request.getParameter(requestAttribute);
+        if (Arrays.asList(denyListScheme).contains(parameter)) {
+            return EMPTY_STRING;
+        }
+        return parameter;
+    }
+}
+```
+👍🏻 The application should avoid passing user input to any filesystem/framework API for the dynamic include of the HTML content. The lack of using request parameters during HTML inclusion in the `th:insert` tag prevents Local File Inclusion. Thus, an attacker can not manipulate the resource path for malicious injection.
+```
+<body>
+    <h1>Guitars shop</h1>
+    <div th:insert="menu::copy"></div>
+</body>
+...
+class MainController {
+    private final String MAIN_SHOP_PAGE = "mainShopPage.html";
+
+    @GetMapping(value = {ROOT_PAGE_URL, INDEX_PAGE_URL})
+    public String rootPage() {
+        return MAIN_SHOP_PAGE;
+    }
+}
+```
 
 
 
 
 
-### Injection Flaws - Remote File Inclusion
+### Remote File Inclusion
 💣 The application uses page names from the query parameters to include the necessary files into the header.html page. However, this implementation is vulnerable to Remote File Inclusion(RFI) attacks because an attacker can manipulate the query parameter to include malicious files from external sources.
 ```
     <li><a href="/user?page=change-password">Change Password</a></li>
@@ -214,7 +347,7 @@ String filePath = descPath.get() + File.separator + modelName;
 
 
 
-### Injection Flaws - SQL Injection
+### SQL Injection
 💣 Using unvalidated input to create a JPA query can lead to SQL-injection. An attacker can exploit this vulnerability and get sensitive data from the database.
 ```
         String jql = "from GuitarEntity g where g.modelName='" + modelName + "'";
@@ -367,7 +500,7 @@ public class UserCrudServiceImpl implements UserCrudService {
 
 
 
-### Injection Flaws - XPath Injection
+### XPath Injection
 💣 The lack of sanitization of the passed parameters makes it possible for XPath injection. An attacker who took advantage of this vulnerability could gain unauthorized access to other people's data.
 ```
     private final String GET_FINANCIAL_BY_DOCTOR_ID_EXPRESSION_TEMPLATE

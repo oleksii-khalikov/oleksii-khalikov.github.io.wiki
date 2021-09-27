@@ -214,7 +214,150 @@ String filePath = descPath.get() + File.separator + modelName;
 
 
 
-### SQL Injection
+### Injection Flaws - SQL Injection
+💣 Using unvalidated input to create a JPA query can lead to SQL-injection. An attacker can exploit this vulnerability and get sensitive data from the database.
+```
+        String jql = "from GuitarEntity g where g.modelName='" + modelName + "'";
+        TypedQuery<GuitarEntity> q = entityManager.createQuery(jql, GuitarEntity.class);
+```
+👍🏻 Automated query creation from method names by Spring Data JPA uses the API criteria which makes creating complex query services more straightforward and safe. It sanitizes query parameters before their binding and protects the web-application from SQL-injection.
+```
+@Repository
+public interface GuitarRepository extends JpaRepository<GuitarEntity, Long> {
+    Optional<GuitarEntity> findByUid(String uid);
+    Optional<GuitarEntity> findByModelName(String modelName);
+    List<GuitarEntity> findByManufacturer(String manufacturer);
+    List<GuitarEntity> findByTrader_Username(String username);
+}
+```
+***
+💣 Custom sanitization of query input parameters is often a vulnerable solution as special and command characters vary across database implementations. An attacker can detect weak spots in the implementation and perform specific SQL Injection attacks.
+```
+public abstract class Sanitizer {
+    private static final String SPECIAL_CHARACTERS_PATTERN = "([#;'\\\\])";
+    private static final String ESCAPED = "\\\\$1";
+
+    @SuppressWarnings("unchecked")
+    public static <T> T sanitize(T value) {
+        if (value instanceof String) {
+-           var result = (String) value;
+-           result = result.replaceAll(SPECIAL_CHARACTERS_PATTERN, ESCAPED);
+-           return (T) result;
+        }
+        return value;
+    }
+}
+```
+👍🏻 It is recommended to construct SQL queries using HIbernate Criteria API or allowing Spring Data JPA to derive them from method names. Both approaches provide reliable parameter sanitization, thus prevent the inclusion of maliciously crafted query parameters from user-controlled input.
+```
+public interface QuestionInteractionRepository
+        extends CrudRepository<QuestionInteraction, String>
+{
+    List<QuestionInteraction> findAllByUsernameAndTestId(String username,
+                                                         String testId);
+
+}
+```
+***
+💣 User-controlled input parameters of SQL queries should always be sanitized, as their raw inclusion is a severe security flaw. The maliciously crafted parameter might contain dangerous SQL instructions. Their execution leads to wide range of disastrous consequences for the application: from database leakage to unwanted modifications of data state.
+```
+        String query = MessageFormat.format(USER_QUERY, login);
+        List<UserEntity> userEntityList =
+                jdbcTemplate.query(query, this::userEntityMapper);
+```
+👍🏻 It is recommended to construct SQL queries using HIbernate Criteria API or allowing Spring Data JPA to derive them from method names. Both approaches provide reliable parameter sanitization, thus preventing the inclusion of maliciously crafted query parameters from user-controlled input.
+```
+@Repository
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
+
+    Optional<UserEntity> findByLogin(String login);
+...
+```
+***
+💣 Code dynamically constructs and executes an SQL query without filtering the user inputs.
+```
+			Query query = session.createQuery(
+			        "from UserInfo user where user.user_name='"+username+"'");
+			user = (UserInfo) query.uniqueResult();
+```
+👍🏻 The solution is making use of Criteria to set the parameter in the user search query. The method PreparedStatement::setParameter() is used behind the scenes and will take care of performing proper sanitation.
+```
+			Criteria crit = session.createCriteria(UserInfo.class);
+			Criterion user_name = Restrictions.eq("user_name",username);
+			crit.add(user_name);
+			crit.setMaxResults(1);
+			user = (UserInfo) crit.uniqueResult();
+```
+***
+💣 The SQL queries in UserCrudServiceImpl:updateUser() and UserCrudServiceImpl:deleteUser() are constructed through StringBuilder(). This means the input is simply being concatenated into the query, leaving the queries vulnerable to SQL injection attacks.
+```
+1)      StringBuilder query = new StringBuilder(updateMailQuery)
+                .append("set mail_id = '").append(mailUpdateVO.getNewMailId())
+                .append("' where user_id = '").append(mailUpdateVO.getUserId())
+                .append("' and mail_id = '").append(mailUpdateVO.getOldMailId()).append("'");
+
+        try (Connection con = dataSource.getConnection()) {
+            Statement statement = con.createStatement();
+            if (!statement.execute(query.toString())) {
+			....
+2)      StringBuilder query = new StringBuilder(deleteUserQuery)
+                .append("where user_id = '").append(userId)
+                .append("' and mail_id = '").append(mail_id).append("'");
+
+        try (Connection con = dataSource.getConnection()) {
+            Statement statement = con.createStatement();
+            if (!statement.execute(query.toString())) {
+			....
+```
+👍🏻 Parameterized SQL queries are implemented via PreparedStatement objects to perform all database operations that take user input. Because PreparedStatement uses bound parameters to execute database queries without relying on user input and any character in the user-provided data is only inserted within the already compiled SQL statement, this approach protects the application from SQL injection attacks.
+```
+@Service
+public class UserCrudServiceImpl implements UserCrudService {
+
+    private final String updateMailQuery = "update users set mail_id = ? " +
+            "where user_id = ? and mail_id = ?";
+    private final String deleteUserQuery = "delete from users " +
+            "where user_id = ? and mail_id = ?";
+
+    @Autowired
+    private DataSource dataSource;
+
+    @Override
+    public CommonResponse updateUser(MailUpdateVO mailUpdateVO) {
+        try (Connection con = dataSource.getConnection()) {
+            PreparedStatement statement = con.prepareStatement(updateMailQuery);
+            statement.setString(1, mailUpdateVO.getNewMailId());
+            statement.setString(2, mailUpdateVO.getUserId());
+            statement.setString(3, mailUpdateVO.getOldMailId());
+            if (!statement.execute()) {
+                return new CommonResponse("Mail updated successfully", 1, mailUpdateVO.getNewMailId());
+            } else {
+                return new CommonResponse("Something went wrong", 0, mailUpdateVO.getOldMailId());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new CommonResponse("Something went wrong", 0, mailUpdateVO.getOldMailId());
+        }
+    }
+
+    @Override
+    public CommonResponse deleteUser(String userId, String mail_id) {
+        try (Connection con = dataSource.getConnection()) {
+            PreparedStatement statement = con.prepareStatement(deleteUserQuery);
+            statement.setString(1, userId);
+            statement.setString(2, mail_id);
+            if (!statement.execute()) {
+                return new CommonResponse("User deleted successfully", 1, userId);
+            } else {
+                return new CommonResponse("Something went wrong", 0, userId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new CommonResponse("Something went wrong", 0, userId);
+        }
+    }
+}
+```
 
 
 

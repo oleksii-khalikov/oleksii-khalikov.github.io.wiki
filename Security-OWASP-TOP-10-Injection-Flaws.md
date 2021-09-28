@@ -1,6 +1,4 @@
-# [OWASP TOP-10](https://portal.securecodewarrior.com/#/learning-resources/~2Fapplication_security_weaknesses~2Fweb)
-## Injection Flaws
-### Code Injection
+# Code Injection
 💣 Passing JAVA code through a GET request and its subsequent processing using SpEl expressions is a gross violation of security. An attacker can transfer any malicious JAVA code that is executed in a SpEL expression. Thus there is a "window" for fatal server corruption, DOS attacks, and getting access to private data.
 ```
         ExpressionParser parser = new SpelExpressionParser();
@@ -35,13 +33,13 @@
 
 
 
-### HTTP Injection
+# HTTP Injection
  
 
 
 
 
-### LDAP Injection
+# LDAP Injection
 💣 When registering, an attacker may instead of email try to send a command to search for existing users in the system using special characters.
 ```
     public void create(UserRegistrationDto userRegistrationDto) {
@@ -69,7 +67,7 @@
 
 
 
-### NoSQL Injection
+# NoSQL Injection
 💣 User data is used in the query without any checks, which gives an attacker the ability to use NoSQL injection to obtain or modify the data.
 ```
 Document document = mongoTemplate.executeCommand("db.Post.find(" + authorId + ")");
@@ -116,7 +114,7 @@ public interface PostRepository extends MongoRepository<Post, UUID> {
 
 
 
-### OS Command Injection
+# OS Command Injection
 💣 If users can write commands, it might lead to a vulnerability. An attacker can deviate from the script provided by the application and execute his own, for example, to shut down the server.
 ```
 process = Runtime.getRuntime().exec(String.format(command));
@@ -178,7 +176,7 @@ Process process = Runtime.getRuntime().exec("del " + filename);
 
 
 
-### Path Traversal
+# Path Traversal
 💣 The application does not validate the input file name. An attacker can access arbitrary files stored in the file system, including configuration and critical system files.
 ```
 String filePath = descPath.get() + File.separator + modelName;
@@ -206,7 +204,7 @@ String filePath = descPath.get() + File.separator + modelName;
         return basePath;
     }
 ```
-💣 User input has been transferred from the directory name to the file name. This approach does not protect the application from Path Traversal since user input is still not sanitized and is used to compile the file name.
+💣   User input has been transferred from the directory name to the file name. This approach does not protect the application from Path Traversal since user input is still not sanitized and is used to compile the file name.
 ```
     private String getBasePath(String login) {
         String basePath = fileStorageConstants.getAwardsBasePath();
@@ -273,18 +271,18 @@ String filePath = descPath.get() + File.separator + modelName;
 
 
 
-### Local File Inclusion
+# Local File Inclusion
 💣 Using the dynamic request parameter in the `th:insert` tag can lead to Local File Inclusion. An attacker can manipulate the path to the local resources through the HTTP request parameter and reveal sensitive data.
 ```
     <div th:with="Menu=${T(com.shop.guitars.util.Utils)
             .getRequestParameter(#httpServletRequest,'menuUrl')}">
     <div th:insert="${Menu}"></div>
 ```
-💣 Thymeleaf including parts of another page as fragment using `th:include`. But the path to this HTML fragment can still be manipulated by an attacker through the dynamic request parameter. Thus sensitive data can be compromised.
+💣  Thymeleaf including parts of another page as fragment using `th:include`. But the path to this HTML fragment can still be manipulated by an attacker through the dynamic request parameter. Thus sensitive data can be compromised.
 ```
 <div th:include="${Menu}"></div>
 ```
-💣 Thymeleaf including parts of another page as fragment using `th:replace`. But the path to this HTML fragment still can be manipulated by an attacker through the dynamic request parameter.
+💣  Thymeleaf including parts of another page as fragment using `th:replace`. But the path to this HTML fragment still can be manipulated by an attacker through the dynamic request parameter.
 ```
 <div th:replace="${Menu}"></div>
 ```
@@ -340,7 +338,7 @@ class MainController {
     private void save(MultipartFile file, String path) {
         String realPathToUploads = request.getServletContext().getRealPath(path);
 ```
-👎🏻 The application uses the constant file uploading path, which is defined in the internal source code. However, saving a file without file validation makes the solution vulnerable.
+💣 The application uses the constant file uploading path, which is defined in the internal source code. However, saving a file without file validation makes the solution vulnerable.
 ```
     private static final String PATH = "/uploads/ems/";
     @Override
@@ -396,7 +394,7 @@ class MainController {
 
 
 
-### Remote File Inclusion
+# Remote File Inclusion
 💣 The application uses page names from the query parameters to include the necessary files into the header.html page. However, this implementation is vulnerable to Remote File Inclusion(RFI) attacks because an attacker can manipulate the query parameter to include malicious files from external sources.
 ```
     <li><a href="/user?page=change-password">Change Password</a></li>
@@ -458,7 +456,7 @@ class MainController {
 
 
 
-### SQL Injection
+# SQL Injection
 💣 Using unvalidated input to create a JPA query can lead to SQL-injection. An attacker can exploit this vulnerability and get sensitive data from the database.
 ```
         String jql = "from GuitarEntity g where g.modelName='" + modelName + "'";
@@ -606,12 +604,12 @@ public class UserCrudServiceImpl implements UserCrudService {
 
 
 
-### XML Injection
+# XML Injection
 
 
 
 
-### XPath Injection
+# XPath Injection
 💣 The lack of sanitization of the passed parameters makes it possible for XPath injection. An attacker who took advantage of this vulnerability could gain unauthorized access to other people's data.
 ```
     private final String GET_FINANCIAL_BY_DOCTOR_ID_EXPRESSION_TEMPLATE
@@ -633,27 +631,27 @@ public class UserCrudServiceImpl implements UserCrudService {
 
 
 
-### XQuery Injection
+# XQuery Injection
 
 
 
 
-### Email Injection
+# Email Injection
 
 
 
 
-### Deserialization of Untrusted Data
+# Deserialization of Untrusted Data
 
 
 
 
-### Log Forging
+# Log Forging
 
 
 
-### Resource Injection
+# Resource Injection
 
 
 
-### CSS Injection
+# CSS Injection

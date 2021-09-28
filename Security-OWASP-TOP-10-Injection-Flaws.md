@@ -642,6 +642,25 @@ public class UserCrudServiceImpl implements UserCrudService {
 
 
 # Deserialization of Untrusted Data
+  It is often convenient to serialize objects for communication or to save them for later use. However, serialized data or code can be modified. This malformed data or unexpected data could be used to abuse application logic, deny service, or execute arbitrary code when deserialized. This is usually done with "gadget chains", or a series of instances and method invocations that can self-execute during the deserialization process.
+💣 The application uses an unsafe way of interaction between services. It poses a significant security risk because serialized objects may be used to transmit malicious code.
+```
+        ObjectMessage objectMessage = session.createObjectMessage();
+        objectMessage.setObject((Serializable) object);
+        objectMessage.setJMSReplyTo(destResp);
+        objectMessage.setStringProperty(ACTION_PROPERTY, action);
+        objectMessage.setStringProperty(COMMAND_MESSAGE_PROPERTY, command);
+        objectMessage.setJMSDeliveryMode(DeliveryMode.NON_PERSISTENT);
+        messageProducer.send(objectMessage);
+```
+👍🏻 When transferring data, it is recommended to use JSON, XML, Protocol Buffers, instead Java objects, since JMS also suffers from Java deserialization vulnerabilities, and its queues can be endpoints for remote code execution. However, the Protocol Buffers used in the application is a safer, well-tested and fast serialization tool.
+***
+💣 The deserialization process can instantiate any class available from the classpath. Among these classes there can be so-called gadgets - those can create a chain of method invocations during their construction that eventually leads to Remote Code Execution. Also, it is needed to check the metrics of the byte stream, graph size during deserialization. Otherwise, an attacker can send huge amounts of data for deserialization which may cause a denial of service
+💣 A check by `AllowListFilter` has been added, which allows to deserialize only the classes listed there. `CountInputStream` has also been added, which checks common incoming bytes quantity during deserialization. But there is still no checking for graph size and complexity during deserialization to validate normal graph behavior.
+👍🏻 It is needed to check which classes are passed to the deserialization process, the amount of data in the byte stream, the size of the objects graph, and the size of arrays. The check must be performed before instantiating the deserializable object to prevent arbitrary code execution during its construction. Thus the built-in JEP 290: Filter Incoming Serialization Data feature, recommended by Oracle was used. So an attacker can not pass an arbitrary class to deserialisation.
+***
+💣 The application uses the Java' library ObjectInputStream class and its methods for deserialization, without any checks of incoming data. This allows an attacker, with appropriate preparation, to execute arbitrary code on the server-side.
+👍🏻 When deserializing the incoming objects in the application, developers should choose proper tools to prevent problems and attacks associated with remote code execution. Using the Java library tools, JEP-290, the interface ObjectInputFilter with correctly configured filters for deserializing incoming objects will help to protect the application from executing potentially dangerous code.
 
 
 

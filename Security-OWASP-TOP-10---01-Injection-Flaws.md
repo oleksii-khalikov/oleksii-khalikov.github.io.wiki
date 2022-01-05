@@ -674,3 +674,4 @@ public class UserCrudServiceImpl implements UserCrudService {
 
 
 # CSS Injection
+[SCW](https://portal.securecodewarrior.com/#/assessments/view/5de4cf8468ea72005533c9ef/attempt/61d58a4e6d4cf8007f28e353)

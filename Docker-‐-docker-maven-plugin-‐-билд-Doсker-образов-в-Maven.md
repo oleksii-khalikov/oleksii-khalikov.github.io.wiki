@@ -154,7 +154,7 @@ $ curl 172.17.0.59:8080/javahello/
 Обновляем блок build:
 
 ```xml
-...
+
   <build>
     <plugins>
       <plugin>
@@ -176,7 +176,7 @@ $ curl 172.17.0.59:8080/javahello/
       </plugin>
     </plugins>
   </build>
-...
+
 ```
 Тут мы добавили выполнение build цели плагина docker-maven-plugin (docker:build) во время выполнения фазы package из Maven цикла.
 
@@ -235,22 +235,20 @@ $ curl -L 172.17.0.72:8080/javahello-1.0
 В pom.xml, в блоке configurations добавляем:
 
 ```xml
-...
 		<serverId>docker-hub</serverId>
+```
+```xml
 		<pushImage>true</pushImage>
-...
 ```
 Приведя его к таком увиду:
 
 ```xml
-...
         <configuration>
           <dockerDirectory>${project.basedir}</dockerDirectory>
           <imageName>setevoy/${project.artifactId}</imageName>
           <serverId>docker-hub</serverId>
           <pushImage>true</pushImage>
         </configuration>
-...
 ```
 
 Создаём файл maven-settings.xml с параметрами для serverId == docker-hub:

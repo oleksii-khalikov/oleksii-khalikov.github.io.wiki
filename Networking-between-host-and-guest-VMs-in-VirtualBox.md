@@ -1,0 +1,1 @@
+https://www.slideshare.net/slideshow/networking-between-host-and-guest-v-ms-in-virtual-box/12321465

@@ -110,3 +110,75 @@ sudo systemctl reload nginx
 </body>
 </html>
 ```
+
+## nginx + webmin (webmin.yourdomain.com)
+```Bash
+sudo nano /etc/webmin/config
+```
+```text
+**ADD TO BOTTOM***
+referers=webmin.yourdomain.com
+```
+```Bash
+sudo nano /etc/webmin/miniserv.conf
+```
+```text
+**ADD TO BOTTOM***
+redirect_ssl=1
+redirect_host=webmin.yourdomain.com
+```
+```Bash
+sudo nano /etc/webmin/xterm/config
+```
+```text
+**ADD TO BOTTOM***
+host=webmin.yourdomain.com
+```
+```Bash
+sudo nano /etc/nginx/sites-available/webmin.yourdomain.com.conf
+```
+```text
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name webmin.yourdomain.com;
+    return 301 https://webmin.yourdomain.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    server_name webmin.yourdomain.com;
+
+    ssl_certificate /etc/letsencrypt/live/yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/yourdomain.com/privkey.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/yourdomain.com/chain.pem;
+
+    include snippets/ssl-params.conf;
+
+   # Proxying both HTTP and websockets
+   location / {
+       proxy_pass https://localhost:10000/;
+       proxy_http_version 1.1;
+       proxy_set_header Upgrade $http_upgrade;
+       proxy_set_header Connection Upgrade;
+       proxy_set_header Host $host;
+
+       # Disable buffering to make progressive
+       # output work as expected
+       proxy_buffering off;
+       proxy_request_buffering off;
+
+       # Enable large file uploads
+       client_max_body_size 10g;
+   }
+}
+```
+
+```Bash
+sudo nginx -t
+sudo service webmin restart
+sudo service nginx restart
+```

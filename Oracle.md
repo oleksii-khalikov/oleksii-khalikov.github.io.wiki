@@ -22,7 +22,7 @@ open_cursors=300
 remote_login_passwordfile='EXCLUSIVE'
 undo_tablespace='UNDOTBS1'
 log_archive_dest_1='LOCATION=C:\OracleXE\21c\archivelog'
-log_archive_format='%t_%s.dbf'
+log_archive_format='%t_%s_%r.dbf'
 ```
 
 2. **Запустіть SQL*Plus та підключіться як sysdba**:

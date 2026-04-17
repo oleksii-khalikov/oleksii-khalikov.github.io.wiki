@@ -6,5 +6,5 @@ docker run -d --name chroma -p 11400:8000 -v chroma:/chroma/chroma --restart unl
 ```
 
 ```bash
-npx repomix --remote 'https://github.com/spring-projects/spring-ai/tree/2.0.0-M4' --style markdown --remove-comments --remove-empty-lines --include '*/**/*.adoc' --ignore '.github, .mvn, */**/test/**/*, */**/tokenizer.json, */**/*.svg, */**/META-INF/**/*, */**/*.jpg, */**/*.jpeg, */**/*.png'
+npx repomix --remote 'https://github.com/spring-projects/spring-ai/tree/2.0.0-M4' --remove-comments --remove-empty-lines --include '*/**/*.md, */**/*.adoc' --ignore '.github, */**/src/test/**/*, */**/TOOLCALLADVISOR_STREAMING_DESIGN.md'
 ```
